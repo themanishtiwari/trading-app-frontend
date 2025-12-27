@@ -1,0 +1,40 @@
+<!-- LOADER SCREEN -->
+<div *ngIf="showLoader"
+  class="fixed inset-0 bg-white flex items-center justify-center z-50">
+
+  <div class="flex items-center justify-center">
+    <div
+      class="w-24 h-24 border-4 border-gray-200 border-t-green-600 rounded-full animate-spin">
+    </div>
+  </div>
+
+</div>
+
+<!-- SUCCESS SCREEN -->
+<div *ngIf="showSuccessTick"
+  class="fixed inset-0 bg-white flex items-center justify-center z-50">
+
+  <div class="flex items-center justify-center">
+
+    <div
+      class="w-40 h-40 rounded-full bg-green-100 flex items-center justify-center animate-scale-in">
+
+      <svg
+        class="w-20 h-20 text-green-600 animate-draw-tick"
+        fill="none"
+        stroke="currentColor"
+        viewBox="0 0 24 24">
+
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="3"
+          d="M5 13l4 4L19 7" />
+
+      </svg>
+
+    </div>
+
+  </div>
+
+</div>

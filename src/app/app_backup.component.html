@@ -1,0 +1,424 @@
+<div class="max-w-md mx-auto h-screen bg-gray-50 flex flex-col relative">
+      <!-- Watchlist Screen -->
+      <div *ngIf="activeTab === 'watchlist'" class="flex-1 overflow-y-auto pb-20">
+        <div class="p-4 bg-gradient-to-br from-blue-600 to-blue-700 text-white">
+          <h1 class="text-2xl font-bold mb-1">Watchlist</h1>
+          <p class="text-blue-100 text-sm">Track your favorite stocks</p>
+        </div>
+        
+        <div class="p-4 space-y-3">
+          <div *ngFor="let stock of watchlistStocks" 
+               (click)="openBuySell(stock)"
+               class="bg-white rounded-xl p-4 shadow-sm border border-gray-100 hover:shadow-md transition-shadow cursor-pointer">
+            <div class="flex justify-between items-start mb-2">
+              <div>
+                <h3 class="font-bold text-gray-900">{{stock.symbol}}</h3>
+                <p class="text-xs text-gray-500">{{stock.name}}</p>
+              </div>
+              <div class="text-right">
+                <p class="text-lg font-bold text-gray-900">₹{{stock.price.toFixed(2)}}</p>
+                <div [ngClass]="stock.change >= 0 ? 'text-green-600' : 'text-red-600'" 
+                     class="flex items-center text-sm font-semibold">
+                  <svg *ngIf="stock.change >= 0" class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+                  </svg>
+                  <svg *ngIf="stock.change < 0" class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6"></path>
+                  </svg>
+                  {{stock.change >= 0 ? '+' : ''}}{{stock.changePercent.toFixed(2)}}%
+                </div>
+              </div>
+            </div>
+            <div class="flex justify-between text-xs text-gray-500">
+              <span>High: ₹{{stock.high.toFixed(2)}}</span>
+              <span>Low: ₹{{stock.low.toFixed(2)}}</span>
+            </div>
+          </div>
+        </div>
+        
+        <button class="fixed bottom-24 right-6 bg-blue-600 text-white p-4 rounded-full shadow-lg hover:bg-blue-700 transition-colors">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Portfolio Screen -->
+      <div *ngIf="activeTab === 'portfolio'" class="flex-1 overflow-y-auto pb-20">
+        <div class="p-4 bg-gradient-to-br from-purple-600 to-purple-700 text-white">
+          <h1 class="text-2xl font-bold mb-1">Portfolio</h1>
+          <p class="text-purple-100 text-sm">Your holdings overview</p>
+        </div>
+        
+        <div class="p-4">
+          <div class="bg-gradient-to-br from-purple-50 to-blue-50 rounded-xl p-4 mb-4 border border-purple-100">
+            <div class="flex justify-between items-center mb-3">
+              <span class="text-sm text-gray-600">Total Investment</span>
+              <button (click)="toggleBalance()" class="text-gray-500 hover:text-gray-700">
+                <svg *ngIf="showBalance" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                </svg>
+                <svg *ngIf="!showBalance" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"></path>
+                </svg>
+              </button>
+            </div>
+            <p class="text-3xl font-bold text-gray-900 mb-1">
+              {{showBalance ? '₹' + totalCurrent.toLocaleString('en-IN', {minimumFractionDigits: 2}) : '₹••••••'}}
+            </p>
+            <div [ngClass]="totalPnL >= 0 ? 'text-green-600' : 'text-red-600'" 
+                 class="flex items-center text-sm font-semibold">
+              <svg *ngIf="totalPnL >= 0" class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+              </svg>
+              <svg *ngIf="totalPnL < 0" class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6"></path>
+              </svg>
+              {{showBalance ? '₹' + Math.abs(totalPnL).toLocaleString('en-IN', {minimumFractionDigits: 2}) + ' (' + (totalPnL >= 0 ? '+' : '') + totalPnLPercent.toFixed(2) + '%)' : '₹•••• (•••%)'}}
+            </div>
+          </div>
+
+          <div class="space-y-3">
+            <div *ngFor="let holding of holdings" 
+                 class="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
+              <div class="flex justify-between items-start mb-3">
+                <div>
+                  <h3 class="font-bold text-gray-900">{{holding.symbol}}</h3>
+                  <p class="text-xs text-gray-500">Qty: {{holding.qty}} | Avg: ₹{{holding.avgPrice.toFixed(2)}}</p>
+                </div>
+                <div class="text-right">
+                  <p class="font-bold text-gray-900">₹{{holding.ltp.toFixed(2)}}</p>
+                  <p [ngClass]="holding.pnl >= 0 ? 'text-green-600' : 'text-red-600'" 
+                     class="text-xs font-semibold">
+                    {{holding.pnl >= 0 ? '+' : ''}}₹{{holding.pnl.toFixed(2)}}
+                  </p>
+                </div>
+              </div>
+              <div class="flex justify-between text-xs">
+                <span class="text-gray-500">Invested: ₹{{holding.invested.toLocaleString('en-IN')}}</span>
+                <span [ngClass]="holding.pnlPercent >= 0 ? 'text-green-600' : 'text-red-600'" 
+                      class="font-semibold">
+                  {{holding.pnlPercent >= 0 ? '+' : ''}}{{holding.pnlPercent.toFixed(2)}}%
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Funds Screen -->
+      <div *ngIf="activeTab === 'funds'" class="flex-1 overflow-y-auto pb-20">
+        <div class="p-4 bg-gradient-to-br from-green-600 to-green-700 text-white">
+          <h1 class="text-2xl font-bold mb-1">Funds</h1>
+          <p class="text-green-100 text-sm">Manage your trading balance</p>
+        </div>
+        
+        <div class="p-4 space-y-4">
+          <div class="bg-gradient-to-br from-green-50 to-emerald-50 rounded-xl p-5 border border-green-100">
+            <div class="flex justify-between items-center mb-3">
+              <span class="text-sm text-gray-600">Available Balance</span>
+              <button (click)="toggleBalance()" class="text-gray-500 hover:text-gray-700">
+                <svg *ngIf="showBalance" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                </svg>
+                <svg *ngIf="!showBalance" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"></path>
+                </svg>
+              </button>
+            </div>
+            <p class="text-3xl font-bold text-gray-900 mb-4">
+              {{showBalance ? '₹45,230.50' : '₹••••••'}}
+            </p>
+            <button class="w-full bg-green-600 text-white py-3 rounded-lg font-semibold hover:bg-green-700 transition-colors flex items-center justify-center">
+              <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+              </svg>
+              Add Funds
+            </button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
+              <div class="flex items-center text-blue-600 mb-2">
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path>
+                </svg>
+                <span class="text-xs font-semibold">Available Margin</span>
+              </div>
+              <p class="text-xl font-bold text-gray-900">{{showBalance ? '₹45,230' : '₹••••••'}}</p>
+            </div>
+            
+            <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
+              <div class="flex items-center text-orange-600 mb-2">
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                <span class="text-xs font-semibold">Used Margin</span>
+              </div>
+              <p class="text-xl font-bold text-gray-900">{{showBalance ? '₹32,450' : '₹••••••'}}</p>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
+            <h3 class="font-bold text-gray-900 mb-3">Recent Transactions</h3>
+            <div class="space-y-3">
+              <div *ngFor="let txn of transactions" 
+                   class="flex justify-between items-center py-2 border-b border-gray-100 last:border-0">
+                <div>
+                  <p class="font-semibold text-gray-900">{{txn.type}}</p>
+                  <p class="text-xs text-gray-500">{{txn.date}}</p>
+                </div>
+                <div class="text-right">
+                  <p [ngClass]="txn.type === 'Credit' ? 'text-green-600' : 'text-red-600'" 
+                     class="font-bold">
+                    {{txn.type === 'Credit' ? '+' : '-'}}₹{{txn.amount.toLocaleString('en-IN')}}
+                  </p>
+                  <p class="text-xs text-green-600">{{txn.status}}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Buy/Sell Screen -->
+      <div *ngIf="activeTab === 'buysell'" class="flex-1 overflow-y-auto pb-20">
+        <div class="p-4 bg-gradient-to-br from-indigo-600 to-indigo-700 text-white">
+          <button (click)="setActiveTab('watchlist')" class="mb-2">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+            </svg>
+          </button>
+          <h1 class="text-2xl font-bold mb-1">{{selectedStock?.symbol || 'Select Stock'}}</h1>
+          <p class="text-indigo-100 text-sm">{{selectedStock?.name || 'Buy or Sell'}}</p>
+        </div>
+
+        <div class="p-4 space-y-4">
+          <!-- Current Price Card -->
+          <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
+            <div class="flex justify-between items-center">
+              <span class="text-sm text-gray-600">Current Price</span>
+              <div class="text-right">
+                <p class="text-2xl font-bold text-gray-900">₹{{selectedStock?.price.toFixed(2) || '0.00'}}</p>
+                <div [ngClass]="(selectedStock?.change || 0) >= 0 ? 'text-green-600' : 'text-red-600'" 
+                     class="text-sm font-semibold">
+                  {{(selectedStock?.change || 0) >= 0 ? '+' : ''}}{{selectedStock?.changePercent.toFixed(2) || '0.00'}}%
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Buy/Sell Toggle -->
+          <div class="flex gap-2">
+            <button 
+              (click)="orderType = 'BUY'"
+              [ngClass]="orderType === 'BUY' ? 'bg-green-600 text-white' : 'bg-gray-100 text-gray-600'"
+              class="flex-1 py-3 rounded-xl font-bold transition-all">
+              BUY
+            </button>
+            <button 
+              (click)="orderType = 'SELL'"
+              [ngClass]="orderType === 'SELL' ? 'bg-red-600 text-white' : 'bg-gray-100 text-gray-600'"
+              class="flex-1 py-3 rounded-xl font-bold transition-all">
+              SELL
+            </button>
+          </div>
+
+          <!-- Order Type -->
+          <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
+            <label class="block text-sm font-semibold text-gray-700 mb-2">Order Type</label>
+            <div class="flex gap-2">
+              <button 
+                (click)="orderMode = 'MARKET'"
+                [ngClass]="orderMode === 'MARKET' ? 'bg-indigo-100 text-indigo-700 border-indigo-300' : 'bg-gray-50 text-gray-600 border-gray-200'"
+                class="flex-1 py-2 rounded-lg font-semibold border-2 transition-all">
+                MARKET
+              </button>
+              <button 
+                (click)="orderMode = 'LIMIT'"
+                [ngClass]="orderMode === 'LIMIT' ? 'bg-indigo-100 text-indigo-700 border-indigo-300' : 'bg-gray-50 text-gray-600 border-gray-200'"
+                class="flex-1 py-2 rounded-lg font-semibold border-2 transition-all">
+                LIMIT
+              </button>
+            </div>
+          </div>
+
+          <!-- Quantity Input -->
+          <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
+            <label class="block text-sm font-semibold text-gray-700 mb-2">Quantity</label>
+            <div class="flex items-center gap-3">
+              <button 
+                (click)="quantity = quantity > 1 ? quantity - 1 : 1"
+                class="w-12 h-12 bg-gray-100 rounded-lg font-bold text-xl hover:bg-gray-200 transition-colors">
+                -
+              </button>
+              <input 
+                type="number" 
+                [(ngModel)]="quantity"
+                min="1"
+                class="flex-1 text-center text-2xl font-bold border-2 border-gray-200 rounded-lg py-2 outline-none focus:border-indigo-500">
+              <button 
+                (click)="quantity = quantity + 1"
+                class="w-12 h-12 bg-gray-100 rounded-lg font-bold text-xl hover:bg-gray-200 transition-colors">
+                +
+              </button>
+            </div>
+          </div>
+
+          <!-- Price Input (for LIMIT orders) -->
+          <div *ngIf="orderMode === 'LIMIT'" class="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
+            <label class="block text-sm font-semibold text-gray-700 mb-2">Limit Price</label>
+            <input 
+              type="number" 
+              [value]="selectedStock?.price.toFixed(2) || '0.00'"
+              class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl text-lg font-semibold outline-none focus:border-indigo-500">
+          </div>
+
+          <!-- Order Summary -->
+          <div class="bg-gradient-to-br from-gray-50 to-gray-100 rounded-xl p-4 border border-gray-200">
+            <div class="flex justify-between mb-2">
+              <span class="text-gray-600">Quantity</span>
+              <span class="font-bold text-gray-900">{{quantity}}</span>
+            </div>
+            <div class="flex justify-between mb-2">
+              <span class="text-gray-600">Price per share</span>
+              <span class="font-bold text-gray-900">₹{{selectedStock?.price.toFixed(2) || '0.00'}}</span>
+            </div>
+            <div class="border-t border-gray-300 my-3"></div>
+            <div class="flex justify-between">
+              <span class="text-gray-900 font-semibold">Total Amount</span>
+              <span class="text-xl font-bold text-gray-900">₹{{((selectedStock?.price || 0) * quantity).toFixed(2)}}</span>
+            </div>
+          </div>
+
+          <!-- Action Button -->
+          <button 
+            (click)="placeOrder()"
+            [ngClass]="orderType === 'BUY' ? 'bg-green-600 hover:bg-green-700' : 'bg-red-600 hover:bg-red-700'"
+            class="w-full text-white py-4 rounded-xl font-bold text-lg shadow-lg transition-all">
+            {{orderType}} {{quantity}} share{{quantity > 1 ? 's' : ''}} @ ₹{{((selectedStock?.price || 0) * quantity).toFixed(2)}}
+          </button>
+        </div>
+      </div>
+
+      <!-- Login Screen -->
+      <div *ngIf="activeTab === 'login'" class="flex-1 overflow-y-auto">
+        <div class="min-h-full bg-gradient-to-br from-blue-600 via-purple-600 to-pink-600 flex flex-col">
+          <div class="flex-1 flex flex-col justify-center p-6">
+            <div class="text-center mb-8">
+              <div class="w-20 h-20 bg-white rounded-3xl mx-auto mb-4 flex items-center justify-center shadow-xl">
+                <svg class="w-10 h-10 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+                </svg>
+              </div>
+              <h1 class="text-3xl font-bold text-white mb-2">TradeX</h1>
+              <p class="text-blue-100">Your Smart Trading Partner</p>
+            </div>
+
+            <div class="bg-white/95 backdrop-blur-lg rounded-3xl p-6 shadow-2xl">
+              <h2 class="text-2xl font-bold text-gray-900 mb-6">Welcome Back</h2>
+              
+              <div class="space-y-4">
+                <div>
+                  <label class="block text-sm font-semibold text-gray-700 mb-2">User ID</label>
+                  <input
+                    type="text"
+                    [(ngModel)]="loginData.userId"
+                    placeholder="Enter your User ID"
+                    class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all"
+                  />
+                </div>
+
+                <div>
+                  <label class="block text-sm font-semibold text-gray-700 mb-2">Password</label>
+                  <input
+                    type="password"
+                    [(ngModel)]="loginData.password"
+                    placeholder="Enter your password"
+                    class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all"
+                  />
+                </div>
+
+                <div>
+                  <label class="block text-sm font-semibold text-gray-700 mb-2">PIN</label>
+                  <input
+                    type="password"
+                    [(ngModel)]="loginData.pin"
+                    placeholder="Enter 4-digit PIN"
+                    maxlength="4"
+                    class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all"
+                  />
+                </div>
+
+                <button 
+                  (click)="login()"
+                  class="w-full bg-gradient-to-r from-blue-600 to-purple-600 text-white py-4 rounded-xl font-bold text-lg hover:shadow-lg transition-all flex items-center justify-center">
+                  <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"></path>
+                  </svg>
+                  Login
+                </button>
+
+                <div class="flex justify-between text-sm">
+                  <a href="#" class="text-blue-600 font-semibold hover:underline">Forgot Password?</a>
+                  <a href="#" class="text-blue-600 font-semibold hover:underline">Sign Up</a>
+                </div>
+              </div>
+            </div>
+
+            <p class="text-center text-white/80 text-xs mt-6">
+              By logging in, you agree to our Terms & Conditions
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Navigation -->
+      <div *ngIf="activeTab !== 'login'" 
+           class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 shadow-lg max-w-md mx-auto">
+        <div class="flex justify-around py-2">
+          <button
+            (click)="setActiveTab('watchlist')"
+            [ngClass]="activeTab === 'watchlist' ? 'text-blue-600' : 'text-gray-500'"
+            class="flex flex-col items-center py-2 px-4 rounded-lg transition-colors">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+            </svg>
+            <span class="text-xs mt-1 font-semibold">Watchlist</span>
+          </button>
+          
+          <button
+            (click)="setActiveTab('portfolio')"
+            [ngClass]="activeTab === 'portfolio' ? 'text-blue-600' : 'text-gray-500'"
+            class="flex flex-col items-center py-2 px-4 rounded-lg transition-colors">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z"></path>
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z"></path>
+            </svg>
+            <span class="text-xs mt-1 font-semibold">Portfolio</span>
+          </button>
+          
+          <button
+            (click)="setActiveTab('funds')"
+            [ngClass]="activeTab === 'funds' ? 'text-blue-600' : 'text-gray-500'"
+            class="flex flex-col items-center py-2 px-4 rounded-lg transition-colors">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path>
+            </svg>
+            <span class="text-xs mt-1 font-semibold">Funds</span>
+          </button>
+          
+          <button
+            (click)="setActiveTab('login')"
+            [ngClass]="activeTab === 'login' ? 'text-blue-600' : 'text-gray-500'"
+            class="flex flex-col items-center py-2 px-4 rounded-lg transition-colors">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"></path>
+            </svg>
+            <span class="text-xs mt-1 font-semibold">Account</span>
+          </button>
+        </div>
+      </div>
+    </div>

@@ -1,0 +1,124 @@
+<div class="max-w-md mx-auto h-screen bg-gray-50 flex flex-col relative">
+
+          <!-- Buy/Sell Screen -->
+      <div class="flex-1 overflow-y-auto pb-20">
+        <div class="p-4 bg-gradient-to-br from-indigo-600 to-indigo-700 text-white">
+          <button class="mb-2" routerLink="/watchlist">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+            </svg>
+          </button>
+          <h1 class="text-2xl font-bold mb-1">{{stock.symbol || 'Select Stock'}}</h1>
+          <p class="text-indigo-100 text-sm">{{stock.name || 'Buy or Sell'}}</p>
+        </div>
+
+        <div class="p-4 space-y-4">
+          <!-- Current Price Card -->
+          <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
+            <div class="flex justify-between items-center">
+              <span class="text-sm text-gray-600">Current Price</span>
+              <div class="text-right">
+                <p class="text-2xl font-bold text-gray-900">₹{{stock.price || '0.00'}}</p>
+                <div [ngClass]="(stock.change || 0) >= 0 ? 'text-green-600' : 'text-red-600'" 
+                     class="text-sm font-semibold">
+                  {{(stock.change || 0) >= 0 ? '+' : ''}}{{stock.percentChange || '0.00'}}%
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Buy/Sell Toggle -->
+          <div class="flex gap-2">
+            <button 
+              (click)="orderType = 'BUY'"
+              [ngClass]="orderType === 'BUY' ? 'bg-green-600 text-white' : 'bg-gray-100 text-gray-600'"
+              class="flex-1 py-3 rounded-xl font-bold transition-all">
+              BUY
+            </button>
+            <button 
+              (click)="orderType = 'SELL'"
+              [ngClass]="orderType === 'SELL' ? 'bg-red-600 text-white' : 'bg-gray-100 text-gray-600'"
+              class="flex-1 py-3 rounded-xl font-bold transition-all">
+              SELL
+            </button>
+          </div>
+
+          <!-- Order Type -->
+          <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
+            <label class="block text-sm font-semibold text-gray-700 mb-2">Order Type</label>
+            <div class="flex gap-2">
+              <button 
+                (click)="orderMode = 'MARKET'"
+                [ngClass]="orderMode === 'MARKET' ? 'bg-indigo-100 text-indigo-700 border-indigo-300' : 'bg-gray-50 text-gray-600 border-gray-200'"
+                class="flex-1 py-2 rounded-lg font-semibold border-2 transition-all">
+                MARKET
+              </button>
+              <button 
+                (click)="orderMode = 'LIMIT'"
+                [ngClass]="orderMode === 'LIMIT' ? 'bg-indigo-100 text-indigo-700 border-indigo-300' : 'bg-gray-50 text-gray-600 border-gray-200'"
+                class="flex-1 py-2 rounded-lg font-semibold border-2 transition-all">
+                LIMIT
+              </button>
+            </div>
+          </div>
+
+          <!-- Quantity Input -->
+          <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
+            <label class="block text-sm font-semibold text-gray-700 mb-2">Quantity</label>
+            <div class="flex items-center gap-3">
+              <button 
+                (click)="quantity = quantity > 1 ? quantity - 1 : 1"
+                class="w-12 h-12 bg-gray-100 rounded-lg font-bold text-xl hover:bg-gray-200 transition-colors">
+                -
+              </button>
+              <input 
+                type="number" 
+                [(ngModel)]="quantity"
+                min="1"
+                class="flex-1 text-center text-2xl font-bold border-2 border-gray-200 rounded-lg py-2 outline-none focus:border-indigo-500">
+              <button 
+                (click)="quantity = quantity + 1"
+                class="w-12 h-12 bg-gray-100 rounded-lg font-bold text-xl hover:bg-gray-200 transition-colors">
+                +
+              </button>
+            </div>
+          </div>
+
+          <!-- Price Input (for LIMIT orders) -->
+          <div *ngIf="orderMode === 'LIMIT'" class="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
+            <label class="block text-sm font-semibold text-gray-700 mb-2">Limit Price</label>
+            <input 
+              type="number" 
+              [value]="stock.price || '0.00'"
+              class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl text-lg font-semibold outline-none focus:border-indigo-500">
+          </div>
+
+          <!-- Order Summary -->
+          <div class="bg-gradient-to-br from-gray-50 to-gray-100 rounded-xl p-4 border border-gray-200">
+            <div class="flex justify-between mb-2">
+              <span class="text-gray-600">Quantity</span>
+              <span class="font-bold text-gray-900">{{quantity}}</span>
+            </div>
+            <div class="flex justify-between mb-2">
+              <span class="text-gray-600">Price per share</span>
+              <span class="font-bold text-gray-900">₹{{stock.price || '0.00'}}</span>
+            </div>
+            <div class="border-t border-gray-300 my-3"></div>
+            <div class="flex justify-between">
+              <span class="text-gray-900 font-semibold">Total Amount</span>
+              <span class="text-xl font-bold text-gray-900">₹{{((stock.price || 0) * quantity).toFixed(2)}}</span>
+            </div>
+          </div>
+          <p *ngIf="showMessageFlag" class="text-red-600 font-semibold mb-3">
+            {{ errorMessage }}
+          </p>
+          <!-- Action Button -->
+          <button 
+            (click)="placeOrder()"
+            [ngClass]="orderType === 'BUY' ? 'bg-green-600 hover:bg-green-700' : 'bg-red-600 hover:bg-red-700'"
+            class="w-full text-white py-4 rounded-xl font-bold text-lg shadow-lg transition-all">
+            {{orderType}} {{quantity}} share{{quantity > 1 ? 's' : ''}} = ₹{{((stock.price || 0) * quantity).toFixed(2)}}
+          </button>
+        </div>
+      </div>
+</div>

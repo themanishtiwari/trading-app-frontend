@@ -1,0 +1,102 @@
+<div class="max-w-md mx-auto h-screen bg-gray-50 flex flex-col relative">
+
+    <!-- Profile Screen -->
+<div class="flex-1 overflow-y-auto pb-20">
+  <div class="p-4 bg-gradient-to-br from-purple-600 to-pink-700 text-white">
+    <h1 class="text-2xl font-bold mb-1">Profile</h1>
+    <p class="text-purple-100 text-sm">Manage your account</p>
+  </div>
+
+  <div class="p-4 space-y-4">
+    <!-- User Info Card -->
+    <div class="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
+      <div class="flex items-center mb-4">
+        <div class="w-20 h-20 rounded-full overflow-hidden bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center mr-4">
+
+            <!-- Show image if exists -->
+            <img
+              *ngIf="profile.image"
+              [src]="'http://localhost:8080/api/profile-picture/' + profile.image"
+              class="w-full h-full object-cover"
+              alt="Profile Picture"
+            />
+
+            <!-- Fallback initials -->
+            <span
+              *ngIf="!profile.image"
+              class="text-white text-3xl font-bold">
+              {{ getInitials() }}
+            </span>
+
+          </div>
+        <div>
+          <h2 class="text-xl font-bold text-gray-900">{{profile.firstName+ " " +profile.lastName}}</h2>
+          <p class="text-sm text-gray-600">ID: TRX123456</p>
+          <span
+            class="inline-block mt-1 px-3 py-1 bg-green-100 text-green-700 text-xs font-semibold rounded-full">Verified</span>
+        </div>
+      </div>
+      <button
+      routerLink="/edit-profile"
+        class="w-full py-2 border-2 border-purple-600 text-purple-600 rounded-lg font-semibold hover:bg-purple-50 transition-all">
+        Edit Profile
+      </button>
+    </div>
+
+    <!-- Personal Details -->
+    <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
+      <h3 class="font-bold text-gray-900 mb-3">Personal Details</h3>
+      <div class="space-y-3">
+        <div class="flex justify-between py-2 border-b border-gray-100">
+          <span class="text-gray-600">Email</span>
+          <span class="font-semibold text-gray-900">{{profile.email}}</span>
+        </div>
+        <div class="flex justify-between py-2 border-b border-gray-100">
+          <span class="text-gray-600">Phone</span>
+          <span class="font-semibold text-gray-900">{{profile.mobile}}</span>
+        </div>
+        <div class="flex justify-between py-2 border-b border-gray-100">
+          <span class="text-gray-600">Occupation</span>
+          <span class="font-semibold text-gray-900">{{profile.occupation}}</span>
+        </div>
+        <div class="flex justify-between py-2">
+          <span class="text-gray-600">Date of Birth</span>
+          <span class="font-semibold text-gray-900">{{profile.dob}}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bank Details -->
+    <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
+      <h3 class="font-bold text-gray-900 mb-3">Bank Account</h3>
+      <div class="space-y-3">
+        <div class="flex justify-between py-2 border-b border-gray-100">
+          <span class="text-gray-600">Bank Name</span>
+          <span class="font-semibold text-gray-900">HDFC Bank</span>
+        </div>
+        <div class="flex justify-between py-2 border-b border-gray-100">
+          <span class="text-gray-600">Account Number</span>
+          <span class="font-semibold text-gray-900">****6523</span>
+        </div>
+        <div class="flex justify-between py-2">
+          <span class="text-gray-600">IFSC Code</span>
+          <span class="font-semibold text-gray-900">HDFC0003484</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Logout Button -->
+    <button (click)="logout()"
+      class="w-full bg-red-600 text-white py-4 rounded-xl font-bold text-lg shadow-lg hover:bg-red-700 transition-all flex items-center justify-center">
+      <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+          d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path>
+      </svg>
+      Logout
+    </button>
+  </div>
+</div>
+
+<app-navigation></app-navigation>
+
+</div>
